@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shooting Stars</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at bottom, #0d1b2a 0%, #000000 100%);
+  }
+
+  #sky {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+  }
+
+  /* Twinkling background stars */
+  .twinkle {
+    position: absolute;
+    background: white;
+    clip-path: polygon(
+      50% 0%, 61% 35%, 98% 35%, 68% 57%,
+      79% 91%, 50% 70%, 21% 91%, 32% 57%,
+      2% 35%, 39% 35%
+    );
+    animation: twinkle 3s infinite ease-in-out;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Shooting Star Parent Container */
+  .star {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
+  }
+
+  /* The actual star shape on the front tip (Increased size) */
+  .star::after {
+    content: "";
+    position: absolute;
+    top: -16px;  /* Adjusted from -11px to keep centered */
+    left: -16px; /* Adjusted from -11px to keep centered */
+    width: 32px; /* Increased from 22px */
+    height: 32px; /* Increased from 22px */
+    background: white;
+    clip-path: polygon(
+      50% 0%, 61% 35%, 98% 35%, 68% 57%,
+      79% 91%, 50% 70%, 21% 91%, 32% 57%,
+      2% 35%, 39% 35%
+    );
+    z-index: 2;
+  }
+
+  /* The tapered diagonal trail (-–—+ effect) */
+  .star::before {
+    content: "";
+    position: absolute;
+    top: -4px; /* Centered with the larger star head */
+    right: 0;
+    width: 160px;
+    height: 8px; /* Dictates the maximum width right next to the star */
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8));
+    /* Creates a triangular flare: sharp point at the tail, wide at the head */
+    clip-path: polygon(0% 50%, 100% 0%, 100% 100%);
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div id="sky"></div>
+
+<script>
+  const sky = document.getElementById('sky');
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+
+  // Background stars
+  for (let i = 0; i < 50; i++) {
+    const t = document.createElement('div');
+    t.className = 'twinkle';
+    const size = Math.random() * 3 + 2;
+    t.style.width = size + 'px';
+    t.style.height = size + 'px';
+    t.style.top = Math.random() * height + 'px';
+    t.style.left = Math.random() * width + 'px';
+    t.style.animationDelay = Math.random() * 3 + 's';
+    sky.appendChild(t);
+  }
+
+  function createShootingStar() {
+    const star = document.createElement('div');
+    star.className = 'star';
+
+    const startX = Math.random() * width - 100;
+    const startY = Math.random() * height * 0.4 - 50;
+
+    // Slower, completely linear pace
+    const duration = Math.random() * 1.5 + 2.0; // 2.0s to 3.5s
+    const travelDistance = Math.random() * 400 + 500;
+
+    star.style.left = startX + 'px';
+    star.style.top = startY + 'px';
+
+    // Separate opacity animation to smoothly fade over the linear movement
+    star.animate([
+      { opacity: 0 },
+      { opacity: 1, offset: 0.15 },
+      { opacity: 1, offset: 0.85 },
+      { opacity: 0 }
+    ], {
+      duration: duration * 1000,
+      easing: 'linear',
+      fill: 'forwards'
+    });
+
+    // Purely spatial movement path without mid-point offsets ensures absolute constant speed
+    star.animate([
+      { transform: 'rotate(45deg) translateX(0px)' },
+      { transform: 'rotate(45deg) translateX(' + travelDistance + 'px)' }
+    ], {
+      duration: duration * 1000,
+      easing: 'linear',
+      fill: 'forwards'
+    });
+
+    sky.appendChild(star);
+
+    setTimeout(() => {
+      star.remove();
+    }, duration * 1000 + 100);
+  }
+
+  // Continuously spawn bursts of shooting stars for a "rain" effect
+  function spawnLoop() {
+    // Math.random() * 4 yields 0-3.99, floor makes it 0-3. Adding 6 makes it 6-9.
+    const burstCount = Math.floor(Math.random() * 4) + 6; 
+
+    for (let i = 0; i < burstCount; i++) {
+      setTimeout(createShootingStar, Math.random() * 1500);
+    }
+
+    const nextDelay = Math.random() * 1200 + 1000; 
+    setTimeout(spawnLoop, nextDelay);
+  }
+
+  spawnLoop();
+
+  window.addEventListener('resize', () => {
+    location.reload();
+  });
+</script>
+</body>
+</html>
